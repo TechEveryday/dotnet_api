@@ -27,7 +27,7 @@ namespace DotnetApi.Services
       if (!this.ValidateModel(app))
         throw new Exception("Invalid App model");
 
-      App existingApp = _appRepository.GetById(app.Id).First();
+      App existingApp = _appRepository.GetById(app.Id).FirstOrDefault();
 
       if (existingApp == null)
         throw new Exception("App not found");
@@ -37,7 +37,7 @@ namespace DotnetApi.Services
 
     public int delete(int id)
     {
-      App existingApp = _appRepository.GetById(id).First();
+      App existingApp = _appRepository.GetById(id).FirstOrDefault();
 
       if (existingApp == null)
         throw new Exception("App not found");
@@ -47,12 +47,12 @@ namespace DotnetApi.Services
 
     public App[] get()
     {
-      return (App[])_appRepository.Get();
+      return _appRepository.Get().ToArray();
     }
 
     public App[] getById(int id)
     {
-      return (App[])_appRepository.GetById(id);
+      return _appRepository.GetById(id).ToArray();
     }
 
     /**

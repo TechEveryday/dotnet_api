@@ -27,7 +27,7 @@ namespace DotnetApi.Services
             if (!this.ValidateEntityModel(entity))
                 throw new Exception("Invalid Entity model");
 
-            Entity existingEntity = _entityRepository.GetById(entity.Id).First();
+            Entity existingEntity = _entityRepository.GetById(entity.Id).FirstOrDefault();
 
             if (existingEntity == null)
                 throw new Exception("Entity not found");
@@ -37,7 +37,7 @@ namespace DotnetApi.Services
 
         public Guid delete(Guid id)
         {
-            Entity existingEntity = _entityRepository.GetById(id).First();
+            Entity existingEntity = _entityRepository.GetById(id).FirstOrDefault();
 
             if (existingEntity == null)
                 throw new Exception("Entity not found");
@@ -47,12 +47,12 @@ namespace DotnetApi.Services
 
         public Entity[] get(int appId)
         {
-            return (Entity[])_entityRepository.Get(appId);
+            return _entityRepository.Get(appId).ToArray();
         }
 
         public Entity[] getById(Guid id)
         {
-            return (Entity[])_entityRepository.GetById(id);
+            return _entityRepository.GetById(id).ToArray();
         }
 
         /**
