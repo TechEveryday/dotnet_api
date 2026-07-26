@@ -14,6 +14,12 @@ namespace DotnetApi.Services
   {
     private const string bucketName = "track-my-pack-prd";
 
+    private static readonly RegionEndpoint region = RegionEndpoint.USEast2;
+
+    // Shared across requests: a new HttpClient per upload leaks sockets and
+    // exhausts ephemeral ports under load.
+    private static readonly HttpClient httpClient = new HttpClient();
+
     private readonly IAmazonS3 client;
 
     public S3Service()
@@ -21,7 +27,7 @@ namespace DotnetApi.Services
       var clientCredentials = new BasicAWSCredentials(Environment.GetEnvironmentVariable("AWS_KEY"), Environment.GetEnvironmentVariable("AWS_SECRET"));
       var config = new AmazonS3Config
       {
-        RegionEndpoint = RegionEndpoint.USEast2
+        RegionEndpoint = region
       };
       client = new AmazonS3Client(clientCredentials, config);
     }
@@ -35,7 +41,7 @@ namespace DotnetApi.Services
       {
         GetObjectRequest request = new GetObjectRequest
         {
-          BucketName = bucketName,
+          BucketName = bucket,
           Key = keyName
         };
 
@@ -43,13 +49,13 @@ namespace DotnetApi.Services
 
         if (response.HttpStatusCode == System.Net.HttpStatusCode.OK)
         {
-          Console.WriteLine($"Successfully got {bucketName}/{keyName}.");
+          Console.WriteLine($"Successfully got {bucket}/{keyName}.");
           return response.ResponseStream;
         }
         else
         {
-          Console.WriteLine($"Could not get {bucketName}/{keyName}.");
-          throw new Exception($"Could not get {bucketName}/{keyName}.");
+          Console.WriteLine($"Could not get {bucket}/{keyName}.");
+          throw new Exception($"Could not get {bucket}/{keyName}.");
         }
       }
       catch (AmazonS3Exception e)
@@ -57,7 +63,7 @@ namespace DotnetApi.Services
         Console.WriteLine(
                 $"Error encountered ***. Message:'{e.Message}' when getting an object"
                 );
-        throw e;
+        throw;
       }
       catch (Exception e)
       {
@@ -121,22 +127,26 @@ namespace DotnetApi.Services
       {
         Random rand = new Random();
         string randomBucketInt = rand.Next(1, 10).ToString();
+        string key = $"{randomBucketInt}/{keyName}";
 
-        string url = GeneratePresignedUrl(bucket, $"{randomBucketInt}/{keyName}");
-        if (url == null)
+        string presignedUrl = GeneratePresignedUrl(bucket, key);
+        if (presignedUrl == null)
         {
           return "";
         }
 
-        var successfullyUploaded = await UploadObject(base64EncodedByteString, url);
+        var successfullyUploaded = await UploadObject(base64EncodedByteString, presignedUrl);
         if (successfullyUploaded)
         {
-          Console.WriteLine($"Successfully uploaded {keyName} to {bucket}.");
-          return url;
+          Console.WriteLine($"Successfully uploaded {key} to {bucket}.");
+          // Return the canonical object URL, NOT the presigned upload URL: the
+          // latter expires in minutes and carries AWS signature material that
+          // must not be persisted.
+          return $"https://{bucket}.s3.{region.SystemName}.amazonaws.com/{key}";
         }
         else
         {
-          Console.WriteLine($"Could not upload {keyName} to {bucket}.");
+          Console.WriteLine($"Could not upload {key} to {bucket}.");
           return "";
         }
       }
@@ -168,7 +178,7 @@ namespace DotnetApi.Services
           BucketName = bucket,
           Key = keyName,
           Verb = HttpVerb.PUT,
-          Expires = DateTime.Now.AddMinutes(5)
+          Expires = DateTime.UtcNow.AddMinutes(5)
         };
 
         return client.GetPreSignedURL(request).ToString();
@@ -196,7 +206,6 @@ namespace DotnetApi.Services
       using var streamContent = new StreamContent(
           new System.IO.MemoryStream(Convert.FromBase64String(base64EncodedByteString)));
 
-      var httpClient = new HttpClient();
       var response = await httpClient.PutAsync(url, streamContent);
       return response.IsSuccessStatusCode;
     }

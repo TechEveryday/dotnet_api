@@ -37,7 +37,7 @@ namespace DotnetApi.Services
 
     public Guid delete(Guid entityId, Guid childEntityId)
     {
-      EntityRelationship existingEntityRelationship = _entityRelationshipRepository.GetById(entityId, childEntityId).First();
+      EntityRelationship existingEntityRelationship = _entityRelationshipRepository.GetById(entityId, childEntityId).FirstOrDefault();
 
       if (existingEntityRelationship == null)
         throw new Exception("EntityRelationship not found");
@@ -47,17 +47,17 @@ namespace DotnetApi.Services
 
     public EntityRelationship[] getCouriersForManager(Guid entityId)
     {
-      return (EntityRelationship[])_entityRelationshipRepository.GetCouriersForManager(entityId);
+      return _entityRelationshipRepository.GetCouriersForManager(entityId).ToArray();
     }
 
     public EntityRelationship[] getDeliveriesForCourier(Guid entityId)
     {
-      return (EntityRelationship[])_entityRelationshipRepository.GetDeliveriesForCourier(entityId);
+      return _entityRelationshipRepository.GetDeliveriesForCourier(entityId).ToArray();
     }
 
     public EntityRelationship[] get(Guid entityId)
     {
-      return (EntityRelationship[])_entityRelationshipRepository.Get(entityId);
+      return _entityRelationshipRepository.Get(entityId).ToArray();
     }
 
     /**

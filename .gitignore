@@ -412,3 +412,7 @@ obj/*
 obj/Debug/
 
 *DotnetApi.assets.cache
+
+# Local environment files (may contain credentials)
+.env
+.env.local

@@ -32,8 +32,8 @@ namespace DotnetApi.Services
         throw new Exception("Invalid record model");
 
       // If the record is a photo, upload it to S3 and replace the value with the S3 bucket URL
-      Entity existingEntity = _entityRepository.GetById(record.EntityId).First();
-      Models.Attribute existingAttribute = _attributeRepository.GetById(record.AttributeId).First();
+      Entity existingEntity = _entityRepository.GetById(record.EntityId).FirstOrDefault();
+      Models.Attribute existingAttribute = _attributeRepository.GetById(record.AttributeId).FirstOrDefault();
       if (existingEntity != null
         && existingEntity.TypeId == 4 // Package
         && existingAttribute != null
@@ -45,13 +45,14 @@ namespace DotnetApi.Services
           record.Value, //at this point its a string of bytes
           record.EntityId.ToString()
         );
-        // var s3BucketUrl = await _s3Service.WritingAnObject(record.EntityId, record.Value);
-        record.Value = s3BucketUrl; //when storing the value in the db, it should be the URL
-
-        if (record.Value == null)
+        // CreateFileInBucket signals failure with an empty string, so a plain
+        // null check here would let a failed upload persist a blank value.
+        if (string.IsNullOrEmpty(s3BucketUrl))
         {
-          throw new Exception("Record value is required");
+          throw new Exception("Failed to upload record value to S3");
         }
+
+        record.Value = s3BucketUrl; //when storing the value in the db, it should be the URL
       }
 
       return _recordRepository.Create(record);
@@ -62,7 +63,7 @@ namespace DotnetApi.Services
       if (!this.ValidateModel(record))
         throw new Exception("Invalid record model");
 
-      Record existingRecord = _recordRepository.GetByEntityAndAttribute(record.EntityId, record.AttributeId).First();
+      Record existingRecord = _recordRepository.GetByEntityAndAttribute(record.EntityId, record.AttributeId).FirstOrDefault();
 
       if (existingRecord == null)
         throw new Exception("Record not found");
@@ -82,12 +83,12 @@ namespace DotnetApi.Services
 
     public Record[] get(Guid entityId)
     {
-      return (Record[])_recordRepository.Get(entityId);
+      return _recordRepository.Get(entityId).ToArray();
     }
 
     public Record[] getById(Guid id)
     {
-      return (Record[])_recordRepository.GetById(id);
+      return _recordRepository.GetById(id).ToArray();
     }
 
     // public Record[] getByEntityAndAttribute(Guid entityId, Guid attributeId)

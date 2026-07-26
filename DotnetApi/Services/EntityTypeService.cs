@@ -27,7 +27,7 @@ namespace DotnetApi.Services
       if (!this.ValidateModel(entityType))
         throw new Exception("Invalid EntityType model");
 
-      EntityType existingEntityType = _entityTypeRepository.GetById(entityType.Id).First();
+      EntityType existingEntityType = _entityTypeRepository.GetById(entityType.Id).FirstOrDefault();
 
       if (existingEntityType == null)
         throw new Exception("EntityType not found");
@@ -37,7 +37,7 @@ namespace DotnetApi.Services
 
     public int delete(int id)
     {
-      EntityType existingEntityType = _entityTypeRepository.GetById(id).First();
+      EntityType existingEntityType = _entityTypeRepository.GetById(id).FirstOrDefault();
 
       if (existingEntityType == null)
         throw new Exception("EntityType not found");
@@ -47,12 +47,12 @@ namespace DotnetApi.Services
 
     public EntityType[] get()
     {
-      return (EntityType[])_entityTypeRepository.Get();
+      return _entityTypeRepository.Get().ToArray();
     }
 
     public EntityType[] getById(int id)
     {
-      return (EntityType[])_entityTypeRepository.GetById(id);
+      return _entityTypeRepository.GetById(id).ToArray();
     }
 
     /**

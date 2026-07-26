@@ -27,7 +27,7 @@ namespace DotnetApi.Services
       if (!this.ValidateModel(attributeType))
         throw new Exception("Invalid AttributeType model");
 
-      AttributeType existingAttributeType = _attributeTypeRepository.GetById(attributeType.Id).First();
+      AttributeType existingAttributeType = _attributeTypeRepository.GetById(attributeType.Id).FirstOrDefault();
 
       if (existingAttributeType == null)
         throw new Exception("AttributeType not found");
@@ -37,7 +37,7 @@ namespace DotnetApi.Services
 
     public int delete(int id)
     {
-      AttributeType existingAttributeType = _attributeTypeRepository.GetById(id).First();
+      AttributeType existingAttributeType = _attributeTypeRepository.GetById(id).FirstOrDefault();
 
       if (existingAttributeType == null)
         throw new Exception("AttributeType not found");
@@ -47,12 +47,12 @@ namespace DotnetApi.Services
 
     public AttributeType[] get()
     {
-      return (AttributeType[])_attributeTypeRepository.Get();
+      return _attributeTypeRepository.Get().ToArray();
     }
 
     public AttributeType[] getById(int id)
     {
-      return (AttributeType[])_attributeTypeRepository.GetById(id);
+      return _attributeTypeRepository.GetById(id).ToArray();
     }
 
     /**

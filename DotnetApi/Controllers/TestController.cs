@@ -65,11 +65,18 @@ namespace DotnetApi.Controllers
 
     [HttpPost]
     [Route("test/create")]
-    public IActionResult CreateDelivery()
+    public async Task<IActionResult> CreateDelivery()
     {
       try
       {
-        _s3Service.CreateTxtFileInBucket1();
+        // Previously not awaited: the endpoint returned 200 before the upload
+        // finished and the catch below could never observe a failure.
+        var created = await _s3Service.CreateTxtFileInBucket1();
+        if (!created)
+        {
+          return StatusCode(StatusCodes.Status500InternalServerError,
+              "Didnt work: upload did not succeed");
+        }
         return Ok();
       }
       catch (Exception e)

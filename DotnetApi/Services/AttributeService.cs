@@ -26,7 +26,7 @@ namespace DotnetApi.Services
       if (!this.ValidateModel(attribute))
         throw new Exception("Invalid attribute model");
 
-      Models.Attribute existingAttribute = _attributeRepository.GetById(attribute.Id).First();
+      Models.Attribute existingAttribute = _attributeRepository.GetById(attribute.Id).FirstOrDefault();
 
       if (existingAttribute == null)
         throw new Exception("Attribute not found");
@@ -36,7 +36,7 @@ namespace DotnetApi.Services
 
     public Guid delete(Guid id)
     {
-      Models.Attribute existingAttribute = _attributeRepository.GetById(id).First();
+      Models.Attribute existingAttribute = _attributeRepository.GetById(id).FirstOrDefault();
 
       if (existingAttribute == null)
         throw new Exception("Attribute not found");
@@ -46,12 +46,12 @@ namespace DotnetApi.Services
 
     public Models.Attribute[] get(Guid entityId)
     {
-      return (Models.Attribute[])_attributeRepository.Get(entityId);
+      return _attributeRepository.Get(entityId).ToArray();
     }
 
     public Models.Attribute[] getById(Guid id)
     {
-      return (Models.Attribute[])_attributeRepository.GetById(id);
+      return _attributeRepository.GetById(id).ToArray();
     }
 
     /**
